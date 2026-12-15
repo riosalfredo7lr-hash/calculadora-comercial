@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#145b43">
+  <meta name="description" content="Calculadora Comercial: presupuestos y financiación offline.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <title>Calculadora Comercial</title>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">CC</div><div><strong>Calculadora Comercial</strong><small>Presupuestos rápidos</small></div></div>
+  <button id="adminOpen" class="icon-btn" aria-label="Administración" title="Administración">⚙</button>
+</header>
+<main class="app-shell">
+  <section id="screen-editor" class="screen active">
+    <div class="section-heading"><div><span class="eyebrow">NUEVO PRESUPUESTO</span><h1>Armá tu propuesta</h1><p>Completá los datos y compartí una imagen lista para WhatsApp.</p></div></div>
+    <form id="budgetForm" class="panel">
+      <div class="photo-block">
+        <div id="photoPreview" class="photo-preview"><span>📷</span><small>Foto del producto</small></div>
+        <div class="photo-actions"><button type="button" id="takePhoto" class="btn btn-secondary">Tomar foto</button><button type="button" id="pickPhoto" class="btn btn-outline">Galería</button><input id="cameraInput" type="file" accept="image/*" capture="environment" hidden><input id="galleryInput" type="file" accept="image/*" hidden></div>
+      </div>
+      <label class="field"><span>Precio contado</span><div class="price-input"><span>$</span><input id="cashPrice" type="text" inputmode="numeric" placeholder="1340" autocomplete="off" required><small>Ej.: 1340 = $1.340.000</small></div></label>
+      <label class="field"><span>Observaciones <em>Opcional</em></span><textarea id="observations" rows="2" maxlength="280" placeholder="Detalles, disponibilidad, condiciones..."></textarea></label>
+      <div class="choice-grid">
+        <label class="check-card"><input id="useCards" type="checkbox" checked><span><b>Tarjeta de crédito</b><small>Planes por banco</small></span></label>
+        <label class="check-card"><input id="useLoans" type="checkbox" checked><span><b>Crédito personal</b><small>Planes disponibles</small></span></label>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Continuar <span>→</span></button>
+    </form>
+  </section>
+
+  <section id="screen-financing" class="screen">
+    <div class="section-heading"><button class="back-btn" data-go="editor">←</button><div><span class="eyebrow">PASO 2</span><h1>Financiación</h1><p>Elegí qué alternativas mostrar en el presupuesto.</p></div></div>
+    <div id="cardConfig" class="panel">
+      <div class="panel-title"><span class="section-icon blue">▣</span><div><h2>Tarjetas de crédito</h2><p>Seleccioná banco y promociones.</p></div></div>
+      <label class="field"><span>Banco</span><select id="bankSelect"></select></label>
+      <div class="field"><span>Planes disponibles</span><div id="cardPlans" class="plan-list"></div></div>
+      <div class="field"><span>Agregar plan manual</span><div class="inline-fields"><select id="manualCardInstallments"><option>3</option><option>6</option><option>12</option><option>18</option><option>24</option><option>30</option></select><input id="manualCardSurcharge" type="number" min="0" step="0.01" placeholder="Recargo %"><input id="manualCardAmount" type="number" min="0" step="1" placeholder="Cuota manual $"></div><button type="button" id="addManualCard" class="btn btn-small btn-outline">+ Agregar alternativa manual</button></div>
+    </div>
+    <div id="loanConfig" class="panel">
+      <div class="panel-title"><span class="section-icon orange">↗</span><div><h2>Crédito personal</h2><p>Planes administrados o manuales.</p></div></div>
+      <div id="loanPlans" class="plan-list"></div>
+      <div class="field"><span>Agregar plan manual</span><div class="inline-fields"><select id="manualLoanInstallments"><option>12</option><option>18</option><option>24</option><option>36</option><option>48</option></select><input id="manualLoanCoefficient" type="number" min="0.01" step="0.01" placeholder="Coeficiente"><input id="manualLoanAmount" type="number" min="0" step="1" placeholder="Cuota manual $"></div><button type="button" id="addManualLoan" class="btn btn-small btn-outline">+ Agregar alternativa manual</button></div>
+    </div>
+    <div class="sticky-action"><button id="toPreview" class="btn btn-primary btn-block">Ver presupuesto <span>→</span></button></div>
+  </section>
+
+  <section id="screen-preview" class="screen">
+    <div class="section-heading"><button class="back-btn" data-go="financing">←</button><div><span class="eyebrow">PASO 3</span><h1>Vista previa</h1><p>Revisá cómo recibirá el cliente tu propuesta.</p></div></div>
+    <div id="previewCard" class="quote-preview"></div>
+    <div class="action-row"><button class="btn btn-outline" id="editBudget">Editar</button><button class="btn btn-primary" id="generateImage">Generar imagen</button></div>
+  </section>
+
+  <section id="screen-share" class="screen">
+    <div class="success-mark">✓</div><div class="center"><span class="eyebrow">PRESUPUESTO GENERADO</span><h1>¡Listo para compartir!</h1><p>La imagen está preparada para enviar o guardar.</p></div>
+    <div class="generated-wrap"><img id="generatedPreview" alt="Presupuesto generado"></div>
+    <div class="stack-actions"><button id="shareBudget" class="btn btn-primary btn-block">Compartir WhatsApp</button><button id="saveImage" class="btn btn-outline btn-block">Guardar imagen</button><button id="newBudget" class="btn btn-secondary btn-block">Nuevo presupuesto</button></div>
+  </section>
+
+  <section id="screen-admin" class="screen">
+    <div class="section-heading"><button class="back-btn" data-go="editor">←</button><div><span class="eyebrow">CONFIGURACIÓN</span><h1>Administración</h1><p>Datos del comercio y reglas de financiación.</p></div></div>
+    <div id="adminLogin" class="panel"><h2>Acceso protegido</h2><p>Ingresá la contraseña de administración.</p><label class="field"><span>Contraseña</span><input id="adminPassword" type="password" placeholder="Contraseña"></label><button id="loginButton" class="btn btn-primary btn-block">Ingresar</button><small class="muted">Contraseña inicial: <b>1234</b>. Cambiala al ingresar.</small></div>
+    <div id="adminContent" hidden>
+      <div class="admin-tabs"><button class="tab active" data-tab="company">Empresa</button><button class="tab" data-tab="banks">Bancos</button><button class="tab" data-tab="promos">Promociones</button><button class="tab" data-tab="loans">Créditos</button><button class="tab" data-tab="backup">Backup</button></div>
+      <div id="admin-company" class="admin-pane panel">
+        <h2>Datos del comercio</h2><label class="field"><span>Nombre del comercio</span><input id="companyName" placeholder="Mi comercio"></label>
+        <label class="field"><span>Logo</span><input id="companyLogo" type="file" accept="image/*"></label><div id="logoStatus" class="muted"></div>
+        <button id="saveCompany" class="btn btn-primary btn-block">Guardar empresa</button>
+        <hr><h3>Seguridad</h3><label class="field"><span>Nueva contraseña</span><input id="newPassword" type="password" placeholder="Mínimo 4 caracteres"></label><button id="changePassword" class="btn btn-outline btn-block">Cambiar contraseña</button>
+      </div>
+      <div id="admin-banks" class="admin-pane panel" hidden><h2>Bancos</h2><form id="bankForm" class="inline-fields"><input id="bankName" placeholder="Nombre del banco" required><button class="btn btn-primary">Agregar</button></form><div id="bankAdminList" class="admin-list"></div></div>
+      <div id="admin-promos" class="admin-pane panel" hidden><h2>Promociones</h2><form id="promoForm" class="admin-form">
+        <label class="field"><span>Banco</span><select id="promoBank"></select></label><div class="inline-fields"><label class="field"><span>Cuotas</span><input id="promoInstallments" type="number" min="1" value="6" required></label><label class="field"><span>Recargo %</span><input id="promoSurcharge" type="number" min="0" step=".01" value="0" required></label></div><label class="field"><span>Vigencia (opcional)</span><input id="promoExpiry" type="date"></label><button class="btn btn-primary btn-block">Guardar promoción</button></form><div id="promoAdminList" class="admin-list"></div></div>
+      <div id="admin-loans" class="admin-pane panel" hidden><h2>Créditos personales</h2><form id="loanForm" class="admin-form"><div class="inline-fields"><label class="field"><span>Cuotas</span><input id="loanInstallments" type="number" min="1" value="12" required></label><label class="field"><span>Coeficiente</span><input id="loanCoef" type="number" min=".01" step=".01" value="1" required></label></div><button class="btn btn-primary btn-block">Agregar plan</button></form><div id="loanAdminList" class="admin-list"></div></div>
+      <div id="admin-backup" class="admin-pane panel" hidden><h2>Copia de seguridad</h2><p>Exportá o restaurá bancos, promociones, créditos y configuración.</p><button id="exportBackup" class="btn btn-primary btn-block">Exportar backup JSON</button><label class="btn btn-outline btn-block file-button">Importar backup JSON<input id="importBackup" type="file" accept="application/json" hidden></label><p class="muted">La importación reemplaza los datos actuales.</p></div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="js/db.js"></script><script src="js/app.js"></script>
+</body></html>
